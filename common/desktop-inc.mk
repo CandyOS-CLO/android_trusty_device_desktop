@@ -17,7 +17,7 @@
 
 TRUSTY_BUILTIN_USER_TASKS := \
 	trusty/user/app/gatekeeper \
-	trusty/user/app/keymint/app \
+	trusty/user/app/keymint/desktop \
 	trusty/user/app/keymint/vm/commservice/app \
 	trusty/user/app/storage \
 	trusty/user/base/app/system_state_server_static \
@@ -39,10 +39,15 @@ endif
 # Desktop specific keymint access policy.
 TRUSTY_KM_RUST_ACCESS_POLICY := trusty/user/desktop/lib/keymint_access_policy
 
+STORAGE_HAS_RPMB ?= false
+ifeq (false,$(call TOBOOL,$(STORAGE_HAS_RPMB)))
+STORAGE_EXTERNAL_SUPER_BLOCK_MAC ?= trusty/user/desktop/lib/external_super_block_mac
+endif
 STORAGE_HAS_FS_TDP := true
 STORAGE_USE_EARLY_TDP := true
 SECURE_STORAGE_USE_TDP := true
 VSOCK_WITH_VIRTIO_MSG_DRIVER := false
+VSOCK_VIRTIO_MSG_REQUIRES_LEGACY_LAYOUT := false
 GATEKEEPER_STORAGE_PORT := STORAGE_CLIENT_TDP_PORT
 USE_SYSTEM_BINDER := true
 TRUSTY_KM_WITH_HWWSK_SUPPORT := false
@@ -57,5 +62,9 @@ TRUSTY_VM_INCLUDE_RKP_TA ?= true
 KEYMINT_LATE_PROVISIONING := true
 AVF_ENABLE_ADVANCE_MULTITENANCY := true
 AVF_VALIDATE_CLIENT_VM_USING_DICE_INFO := true
+TRUSTY_VM_INCLUDE_HAT_SEED_PROVISIONING := true
+
+# Allow the binder timeout to account for longer TPM actions.
+TRUSTY_BINDER_TIMEOUT_MSEC := 300000
 
 GATEKEEPER_MANIFEST := trusty/user/app/gatekeeper/manifest-desktop.json
